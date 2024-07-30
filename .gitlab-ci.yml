@@ -2,8 +2,8 @@ stages:
   - build
 variables:
   GIT_STRATEGY: clone
-  TAG_LATEST: nexus.mapnamind.com/user-service:latest
-  TAG_COMMIT: nexus.mapnamind.com/user-service:$CI_COMMIT_SHORT_SHA
+  TAG_LATEST: nexus.mapnamind.com/gateway-service:latest
+  TAG_COMMIT: nexus.mapnamind.com/gateway-service:$CI_COMMIT_SHORT_SHA
 build:
  stage: build
  script:
