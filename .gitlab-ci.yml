@@ -1,0 +1,20 @@
+stages:
+  - build
+variables:
+  GIT_STRATEGY: clone
+  TAG_LATEST: nexus.mapnamind.com/user-service:latest
+  TAG_COMMIT: nexus.mapnamind.com/user-service:$CI_COMMIT_SHORT_SHA
+build:
+ stage: build
+ script:
+   - ls -l
+   - chmod 775 script.sh
+   - ./script.sh
+   - docker build . -t $TAG_LATEST
+   - docker image tag $TAG_LATEST $TAG_COMMIT
+   - docker image push $TAG_LATEST
+   - docker image push $TAG_COMMIT
+   - docker image rm --force $TAG_LATEST $TAG_COMMIT
+ rules:
+   - if: '$CI_COMMIT_BRANCH == "dev2"'
+
