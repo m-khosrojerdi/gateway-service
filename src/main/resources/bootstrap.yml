@@ -4,4 +4,4 @@ spring:
   cloud:
     config:
       uri: http://config.mapnamind.com
-      name: ${spring.application.name}
+      name: ${spring.application.name}, common-config
