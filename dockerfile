@@ -5,6 +5,5 @@ RUN mvn clean package -DskipTests=true
 
 FROM nexus.mapnamind.com/openjdk:cst
 COPY --from=build /usr/src/app/src/target/APP.jar /APP.jar
-RUN mkdir /.cert
-EXPOSE 9088
+EXPOSE 9090
 ENTRYPOINT ["java","-jar","/APP.jar"]
