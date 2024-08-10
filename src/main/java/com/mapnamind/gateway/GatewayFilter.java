@@ -1,6 +1,7 @@
 package com.mapnamind.gateway;
 
 import com.google.gson.Gson;
+import com.mapnamind.common.configuration.JwtConfig;
 import com.mapnamind.web.aspect.MindLogger;
 import com.mapnamind.web.filter.MindFilter;
 import com.mapnamind.web.util.HttpRequest;
@@ -69,6 +70,7 @@ public class GatewayFilter extends MindFilter {
     private final Gson gson;
     private final ResponseEntityTemplate responseEntityTemplate;
     private final MindLogger logger;
+    private final JwtConfig jwtConfig;
 
     @Override
     public ResponseEntityTemplate responseEntityTemplate() {
@@ -108,7 +110,7 @@ public class GatewayFilter extends MindFilter {
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain chain) {
         HttpServletRequest httpServletRequest = (HttpServletRequest) servletRequest;
-        String requestURI = getRequestURI(httpServletRequest);
+        String requestURI = HttpRequest.getRequestURI(httpServletRequest);
 
         try {
             if (shouldInterceptRequest(requestURI)) {
@@ -196,7 +198,7 @@ public class GatewayFilter extends MindFilter {
      * @throws IOException if an I/O error occurs during request processing
      */
     private void processInterceptedRequest(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        String requestURI = getRequestURI(request);
+        String requestURI = HttpRequest.getRequestURI(request);
         HttpHeaders headers = new HttpHeaders();
         headers.setAcceptCharset(Collections.singletonList(StandardCharsets.UTF_8));
 
@@ -204,24 +206,32 @@ public class GatewayFilter extends MindFilter {
         while (headerNames.hasMoreElements()) {
             String headerName = headerNames.nextElement();
             headers.set(headerName, request.getHeader(headerName));
+            headers.add("Access-Control-Expose-Headers", headerName);
         }
 
-        String route = requestURI.split(SLASH)[1];
-        String url = "http://" + config.getRoutes().get(route) + SLASH + getRequestPath(requestURI);
-
-        UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(url);
-        Enumeration<String> parameterNames = request.getParameterNames();
-        while (parameterNames.hasMoreElements()) {
-            String paramName = parameterNames.nextElement();
-            uriBuilder.queryParam(paramName, request.getParameter(paramName));
+        ResponseEntity<?> responseService = null;
+        if (!(requestURI.contains("v3") || requestURI.contains("auth") || requestURI.contains("swagger"))) {
+            responseService = restTemplate.exchange("http://user-svc/" + AUTHORIZE_URL,
+                    HttpMethod.valueOf(request.getMethod()), createHttpEntity(request, headers), Object.class);
         }
 
-        HttpEntity<?> entity = createHttpEntity(request, headers);
-        ResponseEntity<?> responseService = restTemplate.exchange(uriBuilder.build().toUriString(),
-                HttpMethod.valueOf(request.getMethod()), entity, Object.class);
+        if (responseService == null || responseService.getStatusCode().is2xxSuccessful()) {
+            String route = requestURI.split(SLASH)[1];
+            String url = "http://" + config.getRoutes().get(route) + SLASH + getRequestPath(requestURI);
 
+            UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromHttpUrl(url);
+            Enumeration<String> parameterNames = request.getParameterNames();
+            while (parameterNames.hasMoreElements()) {
+                String paramName = parameterNames.nextElement();
+                uriBuilder.queryParam(paramName, request.getParameter(paramName));
+            }
+
+            HttpEntity<?> entity = createHttpEntity(request, headers);
+            responseService = restTemplate.exchange(uriBuilder.build().toUriString(),
+                    HttpMethod.valueOf(request.getMethod()), entity, Object.class);
+        }
         logger.log(request, responseService.getBody(), requestURI, responseService.getStatusCode().toString());
-        respondWithResult(HttpRequest.initResponse(response), responseService.getBody(), HttpStatus.valueOf(responseService.getStatusCode().value()),
+        respondWithResult(HttpRequest.initResponse(response), responseService, HttpStatus.valueOf(responseService.getStatusCode().value()),
                 responseService.getBody() != null);
     }
 
@@ -263,10 +273,17 @@ public class GatewayFilter extends MindFilter {
      * @param hasBody  flag indicating whether the response has a body
      * @throws IOException if an I/O error occurs while writing the response
      */
-    private void respondWithResult(HttpServletResponse response, Object body, HttpStatus status, boolean hasBody) throws IOException {
+    private void respondWithResult(HttpServletResponse response, ResponseEntity<?> responseEntity, HttpStatus status, boolean hasBody) throws IOException {
         response.setStatus(status.value());
+        responseEntity.getHeaders().forEach((key, values) -> {
+            if (key.equals(jwtConfig.name().token()) || key.equals(jwtConfig.name().refreshToken()) ||
+                    key.equals(jwtConfig.name().captcha()) || key.equals(jwtConfig.name().testCaptcha()) ||
+                    key.equals("Access-Control-Expose-Headers")) {
+                response.setHeader(key, String.join(", ", values));
+            }
+        });
         if (hasBody) {
-            response.getWriter().write(gson.toJson(body));
+            response.getWriter().write(gson.toJson(responseEntity.getBody()));
         }
     }
 
