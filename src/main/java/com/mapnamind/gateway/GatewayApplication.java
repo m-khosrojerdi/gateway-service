@@ -31,7 +31,7 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
         }
 )
 @Import({SwaggerConfig.class/*, MindLogger.class*/})
-@EnableConfigurationProperties({/*ServiceConfig.class, */JwtConfig.class})
+@EnableConfigurationProperties({GatewayConfig.class, JwtConfig.class})
 public class GatewayApplication {
 
     public static void main(String[] args) {

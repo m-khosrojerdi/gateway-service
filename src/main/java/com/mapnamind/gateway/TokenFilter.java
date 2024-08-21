@@ -3,7 +3,6 @@ package com.mapnamind.gateway;
 import com.google.gson.Gson;
 import com.mapnamind.web.view.ResponseBody;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpHeaders;
@@ -20,10 +19,12 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
 
     private final Gson gson = new Gson();
     private final WebClient webClient;
+    private final GatewayConfig gatewayConfig;
 
-    public TokenFilter(WebClient.Builder webClientBuilder) {
+    public TokenFilter(WebClient.Builder webClientBuilder, GatewayConfig gatewayConfig) {
         super(GatewayConfig.class);
         this.webClient = webClientBuilder.build();
+        this.gatewayConfig = gatewayConfig;
     }
 
     @Override
@@ -31,8 +32,8 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
         return (exchange, chain) -> {
             HttpHeaders headers = exchange.getRequest().getHeaders();
 
-            return webClient.get()
-                    .uri("http://" + config.getRoutes().get("user") + AUTHORIZE_URL)
+            return webClient.method(exchange.getRequest().getMethod())
+                    .uri("http://" + gatewayConfig.getRoutes().get("user") + AUTHORIZE_URL)
                     .headers(httpHeaders -> httpHeaders.addAll(headers))
                     .retrieve()
                     .bodyToMono(ResponseBody.class)
