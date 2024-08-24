@@ -24,5 +24,5 @@ deploy:
     - ssh root@192.168.1.101 "kubectl apply  -f MAPNAMIND/gateway-service.yml"
 
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev2"'
+    - if: '$CI_COMMIT_BRANCH == "dev"'
 
