@@ -2,14 +2,19 @@ package com.mapnamind.gateway;
 
 import com.google.gson.Gson;
 import com.mapnamind.web.view.ResponseBody;
+import io.netty.resolver.DefaultAddressResolverGroup;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
+import reactor.netty.http.client.HttpClient;
 
 import static com.mapnamind.common.util.Constant.AUTHORIZE_URL;
 
@@ -30,11 +35,14 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
     @Override
     public GatewayFilter apply(GatewayConfig config) {
         return (exchange, chain) -> {
-            HttpHeaders headers = exchange.getRequest().getHeaders();
+            // Modify the request headers by creating a new ServerHttpRequest
+            ServerHttpRequest modifiedRequest = exchange.getRequest().mutate()
+                    .header("Host", "user-svc") // Add or replace the 'Host' header
+                    .build();
 
             return webClient.method(exchange.getRequest().getMethod())
-                    .uri("http://" + gatewayConfig.getRoutes().get("user") + AUTHORIZE_URL)
-                    .headers(httpHeaders -> httpHeaders.addAll(headers))
+                    .uri("http://user-svc" + AUTHORIZE_URL)
+                    .headers(httpHeaders -> httpHeaders.addAll(modifiedRequest.getHeaders()))
                     .retrieve()
                     .bodyToMono(ResponseBody.class)
                     .flatMap(response -> {
