@@ -8,10 +8,18 @@ import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
+
+import java.net.URI;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 import static com.mapnamind.common.util.Constant.AUTHORIZE_URL;
 
@@ -22,6 +30,7 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
     private final Gson gson = new Gson();
     private final WebClient webClient;
     private final JwtConfig jwtConfig;
+    private static final Pattern INVALID_PARAM_PATTERN = Pattern.compile("[^\\w&=]"); // Allow only word chars, &, and =
 
     public TokenFilter(WebClient.Builder webClientBuilder, JwtConfig jwtConfig) {
         super(GatewayConfig.class);
@@ -49,7 +58,31 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
                         .bodyToMono(ResponseBody.class)
                         .flatMap(response -> {
                             if (response.getCode().equals(HttpStatus.OK.value())) {
-                                return chain.filter(exchange);
+                                ServerHttpRequest request = exchange.getRequest();
+                                URI uri = request.getURI();
+                                Map<String, String> queryParams = request.getQueryParams().toSingleValueMap();
+
+                                // Convert to MultiValueMap and sanitize parameters
+                                MultiValueMap<String, String> multiValueQueryParams = new LinkedMultiValueMap<>();
+                                queryParams.forEach((key, value) -> {
+                                    // Sanitize the value to remove invalid characters
+                                    String sanitizedValue = INVALID_PARAM_PATTERN.matcher(value).replaceAll("");
+                                    multiValueQueryParams.add(key, sanitizedValue);
+                                });
+
+                                // Create a new URI with the original parameters
+                                URI newUri = UriComponentsBuilder.fromUri(uri)
+                                        .replaceQueryParams(multiValueQueryParams)
+                                        .build(true)
+                                        .toUri();
+
+                                // Create a new request with the modified URI
+                                ServerHttpRequest newRequest = request.mutate()
+                                        .uri(newUri)
+                                        .build();
+
+                                // Continue the chain with the new request
+                                return chain.filter(exchange.mutate().request(newRequest).build());
                             } else {
                                 exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
                                 return exchange.getResponse().writeWith(
