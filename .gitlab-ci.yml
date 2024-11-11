@@ -5,19 +5,26 @@ variables:
   GIT_STRATEGY: clone
   TAG_LATEST: nexus.mapnamind.com/gateway-service:latest
   TAG_COMMIT: nexus.mapnamind.com/gateway-service:$CI_COMMIT_SHORT_SHA
+  TAG_TEST: nexus.mapnamind.com/gateway-service:test
 build:
- tags:
-   - NMB
- stage: build
- script:
-   - ls -l
-   - chmod 775 script.sh
-   - ./script.sh
-   - docker build . --add-host=nexus.mapnamind.com:192.168.1.149 -t $TAG_LATEST
-   - docker image tag $TAG_LATEST $TAG_COMMIT
-   - docker image push $TAG_LATEST
-   - docker image push $TAG_COMMIT
-   - docker image rm --force $TAG_LATEST $TAG_COMMIT
+  stage: build
+  tags:
+    - NMB
+  script:
+    - chmod 775 script.sh
+    - ./script.sh
+    - |
+      if [[ "$CI_COMMIT_BRANCH" == "main" ]]; then
+        docker build . --add-host=nexus.mapnamind.com:192.168.1.149 -t $TAG_LATEST
+        docker image tag $TAG_LATEST $TAG_COMMIT
+        docker image push $TAG_LATEST
+        docker image push $TAG_COMMIT
+        docker image rm --force $TAG_LATEST $TAG_COMMIT
+      else
+        docker build . --add-host=nexus.mapnamind.com:192.168.1.149 -t $TAG_TEST
+        docker image push $TAG_TEST
+        docker image rm --force $TAG_TEST
+      fi
 deploy:
   tags:
     - NMB
