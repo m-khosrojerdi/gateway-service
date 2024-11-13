@@ -1,6 +1,4 @@
 spring:
-  logstash:
-    host: log.mapnamind.com:5045
   application:
     name: gateway-service
   cloud:
