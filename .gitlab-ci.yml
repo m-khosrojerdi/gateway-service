@@ -33,7 +33,7 @@ deploy:
   script:
     - |
       if [[ "$CI_COMMIT_BRANCH" == "dev" ]]; then
-        ssh root@192.168.1.25 " cd /root/compose && docker compose down && docker image rm --force nexus.mapnamind.com/gateway-service:test && docker compose up -d"
+        ssh root@192.168.1.25 " cd /root/compose && docker compose stop gateway-service && docker image rm --force nexus.mapnamind.com/gateway-service:test && docker image pull nexus.mapnamind.com/gateway-service:test && docker compose start gateway-service"
       elif [[ "$CI_COMMIT_BRANCH" == "main" ]]; then
         ssh root@192.168.1.101 "kubectl delete -f MAPNAMIND/gateway-service.yml"
         bash /home/gitlab-runner/kub.sh $TAG_LATEST
