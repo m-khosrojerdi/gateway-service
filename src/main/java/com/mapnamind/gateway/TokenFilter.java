@@ -46,6 +46,7 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
                                 UriComponentsBuilder.fromUri(exchange.getRequest().getURI())
                                         .host("user-svc")
                                         .port(-1)
+                                        .replaceQuery(null)
                                         .replacePath(AUTHORIZE_URL)
                                         .build()
                                         .toUri()
