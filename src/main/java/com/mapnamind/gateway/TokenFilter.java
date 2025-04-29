@@ -18,6 +18,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
 import java.net.URI;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -30,7 +33,7 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
     private final Gson gson = new Gson();
     private final WebClient webClient;
     private final JwtConfig jwtConfig;
-    private static final Pattern INVALID_PARAM_PATTERN = Pattern.compile("[^\\w&=]"); // Allow only word chars, &, and =
+    private static final Pattern INVALID_PARAM_PATTERN = Pattern.compile("[^\\p{L}\\w&=]");
 
     public TokenFilter(WebClient.Builder webClientBuilder, JwtConfig jwtConfig) {
         super(GatewayConfig.class);
@@ -60,26 +63,9 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
                         .flatMap(response -> {
                             if (response.getCode().equals(HttpStatus.OK.value())) {
                                 ServerHttpRequest request = exchange.getRequest();
-                                URI uri = request.getURI();
-                                Map<String, String> queryParams = request.getQueryParams().toSingleValueMap();
-
-                                // Convert to MultiValueMap and sanitize parameters
-                                MultiValueMap<String, String> multiValueQueryParams = new LinkedMultiValueMap<>();
-                                queryParams.forEach((key, value) -> {
-                                    // Sanitize the value to remove invalid characters
-                                    String sanitizedValue = INVALID_PARAM_PATTERN.matcher(value).replaceAll("");
-                                    multiValueQueryParams.add(key, sanitizedValue);
-                                });
-
-                                // Create a new URI with the original parameters
-                                URI newUri = UriComponentsBuilder.fromUri(uri)
-                                        .replaceQueryParams(multiValueQueryParams)
-                                        .build(true)
-                                        .toUri();
-
                                 // Create a new request with the modified URI
                                 ServerHttpRequest newRequest = request.mutate()
-                                        .uri(newUri)
+                                        .uri(request.getURI())
                                         .build();
 
                                 // Continue the chain with the new request
