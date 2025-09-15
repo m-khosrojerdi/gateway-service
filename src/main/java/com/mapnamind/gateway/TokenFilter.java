@@ -10,18 +10,11 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
-import org.springframework.util.CollectionUtils;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import reactor.core.publisher.Mono;
 
-import java.net.URI;
-import java.net.URLDecoder;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import static com.mapnamind.common.util.Constant.AUTHORIZE_URL;
@@ -55,7 +48,8 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
                                         .toUri()
                         )
                         .headers(httpHeaders -> {
-                            httpHeaders.add(jwtConfig.name().token(), exchange.getRequest().getHeaders().getFirst(jwtConfig.name().token()));
+                            httpHeaders.add(jwtConfig.name().token(), Optional.ofNullable(exchange.getRequest().getHeaders().getFirst(jwtConfig.name().token()))
+                                    .orElse(exchange.getRequest().getHeaders().getFirst(jwtConfig.name().websocketToken())));
                             httpHeaders.add(jwtConfig.name().refreshToken(), exchange.getRequest().getHeaders().getFirst(jwtConfig.name().refreshToken()));
                         })
                         .retrieve()
