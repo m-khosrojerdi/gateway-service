@@ -12,7 +12,6 @@ build:
     - NMB
   script:
     - chmod 775 script.sh
-    - ls -l
     - |
       if [[ "$CI_COMMIT_BRANCH" == "main" ]]; then
         ./script.sh prod
@@ -34,8 +33,8 @@ deploy:
   script:
     - |
       if [[ "$CI_COMMIT_BRANCH" == "dev" ]]; then
-        ssh root@192.168.1.101 "kubectl rollout restart deployment gateway-service -n development"
-        #ssh root@192.168.1.25 " cd /root/compose && docker compose stop gateway-service && docker compose rm -f gateway-service  && docker image rm --force nexus.mapnamind.com/gateway-service:test && docker image pull nexus.mapnamind.com/gateway-service:test && docker compose up -d --force-recreate gateway-service"
+        #ll
+        ssh root@192.168.1.25 " cd /root/compose && docker compose stop gateway-service && docker compose rm -f gateway-service  && docker image rm --force nexus.mapnamind.com/gateway-service:test && docker image pull nexus.mapnamind.com/gateway-service:test && docker compose up -d --force-recreate gateway-service"
       elif [[ "$CI_COMMIT_BRANCH" == "main" ]]; then
         ssh root@192.168.1.101 "kubectl delete -f MAPNAMIND/gateway-service.yml"
         bash /home/gitlab-runner/kub.sh $TAG_LATEST
