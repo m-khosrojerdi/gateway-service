@@ -12,6 +12,7 @@ build:
     - NMB
   script:
     - chmod 775 script.sh
+    - ls -l
     - |
       if [[ "$CI_COMMIT_BRANCH" == "main" ]]; then
         ./script.sh prod
