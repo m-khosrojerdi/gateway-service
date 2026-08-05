@@ -15,14 +15,14 @@ build:
     - |
       if [[ "$CI_COMMIT_BRANCH" == "main" ]]; then
         ./script.sh prod
-        docker build . --add-host=nexus.mapnamind.com:192.168.1.149 -t $TAG_LATEST
+        docker build . --add-host=nexus.mapnamind.com:172.22.254.131 -t $TAG_LATEST
         docker image tag $TAG_LATEST $TAG_COMMIT
         docker image push $TAG_LATEST
         docker image push $TAG_COMMIT
         docker image rm --force $TAG_LATEST $TAG_COMMIT
       else
         ./script.sh dev
-        docker build . --add-host=nexus.mapnamind.com:192.168.1.149 -t $TAG_TEST
+        docker build . --add-host=nexus.mapnamind.com:172.22.254.131 -t $TAG_TEST
         docker image push $TAG_TEST
         docker image rm --force $TAG_TEST
       fi
@@ -34,10 +34,10 @@ deploy:
     - |
       if [[ "$CI_COMMIT_BRANCH" == "dev" ]]; then
         #ll
-        ssh root@192.168.1.25 " cd /root/compose && docker compose stop gateway-service && docker compose rm -f gateway-service  && docker image rm --force nexus.mapnamind.com/gateway-service:test && docker image pull nexus.mapnamind.com/gateway-service:test && docker compose up -d --force-recreate gateway-service"
+        ssh root@172.22.252.131 "kubectl rollout restart deployment gateway-service -n development"
       elif [[ "$CI_COMMIT_BRANCH" == "main" ]]; then
-        ssh root@192.168.1.101 "kubectl delete -f MAPNAMIND/gateway-service.yml"
+        ssh root@172.22.253.131 "kubectl delete -f MAPNAMIND/gateway-service.yml"
         bash /home/gitlab-runner/kub.sh $TAG_LATEST
-        ssh root@192.168.1.101 "kubectl apply -f MAPNAMIND/gateway-service.yml"
+        ssh root@172.22.253.131 "kubectl apply -f MAPNAMIND/gateway-service.yml"
       fi
 
