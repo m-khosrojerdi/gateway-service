@@ -34,8 +34,8 @@ deploy:
     - |
       if [[ "$CI_COMMIT_BRANCH" == "dev" ]]; then
         #ll
-        ssh root@172.22.252.131 "kubectl rollout restart deployment gateway-service -n development"
+        ssh root@172.22.253.131 "kubectl rollout restart deployment gateway-service -n development"
       elif [[ "$CI_COMMIT_BRANCH" == "main" ]]; then
-        ssh root@172.22.252.131 "kubectl rollout restart deployment gateway-service "
+        ssh root@172.22.253.131 "kubectl rollout restart deployment gateway-service "
       fi
 
