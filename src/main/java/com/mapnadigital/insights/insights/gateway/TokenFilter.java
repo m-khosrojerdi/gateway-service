@@ -1,8 +1,8 @@
-package com.mapnamind.gateway;
+package com.mapnadigital.insights.insights.gateway;
 
 import com.google.gson.Gson;
-import com.mapnamind.common.configuration.JwtConfig;
-import com.mapnamind.web.view.ResponseBody;
+import com.mapnadigital.insights.insights.common.configuration.JwtConfig;
+import com.mapnadigital.insights.web.view.ResponseBody;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
@@ -17,20 +17,20 @@ import reactor.core.publisher.Mono;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-import static com.mapnamind.common.util.Constant.AUTHORIZE_URL;
+import static com.mapnadigital.insights.insights.common.util.Constant.AUTHORIZE_URL;
 
 @Slf4j
 @Component
 public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
 
     private final Gson gson = new Gson();
-    private final WebClient webClient;
+    private WebClient webClient;
     private final JwtConfig jwtConfig;
     private static final Pattern INVALID_PARAM_PATTERN = Pattern.compile("[^\\p{L}\\w&=]");
 
-    public TokenFilter(WebClient.Builder webClientBuilder, JwtConfig jwtConfig) {
+    public TokenFilter(JwtConfig jwtConfig) {
         super(GatewayConfig.class);
-        this.webClient = webClientBuilder.build();
+        this.webClient = WebClient.builder().build();
         this.jwtConfig = jwtConfig;
     }
 

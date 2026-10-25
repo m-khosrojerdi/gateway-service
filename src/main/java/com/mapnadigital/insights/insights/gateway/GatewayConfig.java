@@ -1,4 +1,4 @@
-package com.mapnamind.gateway;
+package com.mapnadigital.insights.insights.gateway;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
