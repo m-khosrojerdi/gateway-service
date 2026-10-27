@@ -2,7 +2,7 @@ package com.mapnadigital.insights.insights.gateway;
 
 import com.mapnadigital.insights.insights.common.configuration.JwtConfig;
 import com.mapnadigital.insights.web.configuration.SwaggerConfig;
-import com.mapnadigital.insights.web.view.ResponseEntityTemplate;
+import com.mapnadigital.insights.web.dto.ResponseEntityTemplate;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

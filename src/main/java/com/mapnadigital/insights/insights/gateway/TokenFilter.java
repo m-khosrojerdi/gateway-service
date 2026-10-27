@@ -2,7 +2,7 @@ package com.mapnadigital.insights.insights.gateway;
 
 import com.google.gson.Gson;
 import com.mapnadigital.insights.insights.common.configuration.JwtConfig;
-import com.mapnadigital.insights.web.view.ResponseBody;
+import com.mapnadigital.insights.web.dto.ResponseBody;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
