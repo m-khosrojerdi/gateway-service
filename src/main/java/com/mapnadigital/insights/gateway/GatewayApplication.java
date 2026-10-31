@@ -1,6 +1,6 @@
-package com.mapnadigital.insights.insights.gateway;
+package com.mapnadigital.insights.gateway;
 
-import com.mapnadigital.insights.insights.common.configuration.JwtConfig;
+import com.mapnadigital.insights.common.configuration.JwtConfig;
 import com.mapnadigital.insights.web.configuration.SwaggerConfig;
 import com.mapnadigital.insights.web.dto.ResponseEntityTemplate;
 import org.springframework.boot.SpringApplication;

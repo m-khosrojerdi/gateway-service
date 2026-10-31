@@ -17,7 +17,7 @@ Swagger UI, and proxies each URI prefix to the owning service.
 
 ```
 gateway-service
-└── com.mapnadigital.insights.insights.gateway
+└── com.mapnadigital.insights.gateway
     ├── GatewayApplication   @SpringBootApplication (+ excluded auto-configs), @Import(SwaggerConfig),
     │                        @EnableConfigurationProperties({GatewayConfig, JwtConfig});
     │                        declares MessageSource, LocalValidatorFactoryBean, ResponseEntityTemplate beans
@@ -32,7 +32,7 @@ because the edge has no database: authentication happens in `TokenFilter` only.
 ## Routing
 
 The route table lives in the Config Server
-(`config-service/src/main/resources/dev-new/gateway-service.yml`) and targets
+(`../config-service/src/main/resources/local`) and targets
 the docker/compose service hosts, e.g. `http://alarm-svc`, `http://device-svc`.
 
 | Route id | Path predicate | Filters |

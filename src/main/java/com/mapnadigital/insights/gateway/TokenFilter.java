@@ -1,7 +1,7 @@
-package com.mapnadigital.insights.insights.gateway;
+package com.mapnadigital.insights.gateway;
 
 import com.google.gson.Gson;
-import com.mapnadigital.insights.insights.common.configuration.JwtConfig;
+import com.mapnadigital.insights.common.configuration.JwtConfig;
 import com.mapnadigital.insights.web.dto.ResponseBody;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
@@ -17,7 +17,7 @@ import reactor.core.publisher.Mono;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-import static com.mapnadigital.insights.insights.common.util.Constant.AUTHORIZE_URL;
+import static com.mapnadigital.insights.common.util.Constant.AUTHORIZE_URL;
 
 @Slf4j
 @Component
