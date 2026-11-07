@@ -48,9 +48,12 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
                                         .toUri()
                         )
                         .headers(httpHeaders -> {
-                            httpHeaders.add(jwtConfig.name().token(), Optional.ofNullable(exchange.getRequest().getHeaders().getFirst(jwtConfig.name().token()))
+                            httpHeaders.add(jwtConfig.name().token(),
+                                    Optional.ofNullable(exchange.getRequest().getHeaders().getFirst(jwtConfig.name().token()))
                                     .orElse(exchange.getRequest().getHeaders().getFirst(jwtConfig.name().websocketToken())));
                             httpHeaders.add(jwtConfig.name().refreshToken(), exchange.getRequest().getHeaders().getFirst(jwtConfig.name().refreshToken()));
+                            httpHeaders.add("sys", exchange.getRequest().getHeaders().getFirst("sys"));
+                            /*Accept-Language*/
                         })
                         .retrieve()
                         .bodyToMono(ResponseBody.class)

@@ -14,7 +14,7 @@
     <version>1.0.0-SNAPSHOT</version>
 
     <properties>
-        <springdoc.openapi.version>3.1.1</springdoc.openapi.version>
+        <springdoc.openapi.version>3.2.0</springdoc.openapi.version>
     </properties>
 
     <dependencies>
