@@ -47,6 +47,7 @@ the docker/compose service hosts, e.g. `http://alarm-svc`, `http://device-svc`.
 | `unauthorized_api` | `/auth/captcha, /auth/login/**, /auth/u-login, /auth/register, /auth/verify, /auth/validate/**, /auth/refresh` | none (public) |
 | `wallet-service` | `/wallet/**, /transaction/**` | `TokenFilter` |
 | `notification-service` | `/notification/**` | `TokenFilter` |
+| `notification-websocket` | `/ws` (WebSocket upgrade) | `TokenFilter` |
 | `ota-service` | `/ota/**` | `TokenFilter` |
 | `share-service` | `/share/**, /shared-device/**, /constant/**` | `TokenFilter` |
 | `mindx-service`, `support-service`, `topic-service`, `place-service`, `traffic-service`, `lns-service`, `bill-service` | matching prefix | `TokenFilter` (some also `StripPrefix=1`) |
@@ -64,6 +65,12 @@ Each service also has a `*-docs` route that rewrites `/<svc>/v3/api-docs` to
   `AbstractGatewayFilterFactory<GatewayConfig>`; `GatewayConfig` binds the
   `proxy.routes` map (source path -> target URL) supplied by
   `proxy.yml` / `proxy-new.yml` in the Config Server.
+- **WebSocket**: the `notification-websocket` route (`Path=/ws`,
+  `uri: ws://notification-svc`) proxies client WebSocket connections to
+  `notification-service`. `TokenFilter` validates the JWT before the upgrade:
+  the token is read from the `sys-key` header or, for browser clients, from the
+  `Sec-WebSocket-Protocol` header (`jwt.name.websocket-token`). The authenticated
+  user is then bound to the session by `notification-service`.
 - **Docs**: springdoc exposes `/v3/api-docs` and `/swagger-ui/index.html` with an
   explicit `urls` list (user, alarm, dashboard, data, device, mindx, scenario,
   support, wallet, ota, share, lns).
