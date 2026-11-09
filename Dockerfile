@@ -37,4 +37,4 @@ ARG PORT=8080
 ENV SERVER_PORT=${PORT}
 EXPOSE ${PORT}
 
-ENTRYPOINT ["java", "-jar", "application.jar"]
+ENTRYPOINT ["java", "-jar", "application.jar", "--spring.profiles.active=dev"]
