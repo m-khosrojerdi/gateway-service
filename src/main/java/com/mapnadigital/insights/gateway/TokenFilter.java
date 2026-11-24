@@ -6,6 +6,7 @@ import com.mapnadigital.insights.web.dto.ResponseBody;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
@@ -48,12 +49,14 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
                                         .toUri()
                         )
                         .headers(httpHeaders -> {
-                            httpHeaders.add(jwtConfig.name().token(),
+                            addIfPresent(httpHeaders, jwtConfig.name().token(),
                                     Optional.ofNullable(exchange.getRequest().getHeaders().getFirst(jwtConfig.name().token()))
-                                    .orElse(exchange.getRequest().getHeaders().getFirst(jwtConfig.name().websocketToken())));
-                            httpHeaders.add(jwtConfig.name().refreshToken(), exchange.getRequest().getHeaders().getFirst(jwtConfig.name().refreshToken()));
-                            httpHeaders.add("sys", exchange.getRequest().getHeaders().getFirst("sys"));
-                            httpHeaders.add("Authorization", exchange.getRequest().getHeaders().getFirst("Authorization"));
+                                            .orElse(exchange.getRequest().getHeaders().getFirst(jwtConfig.name().websocketToken())));
+                            addIfPresent(httpHeaders, jwtConfig.name().refreshToken(),
+                                    exchange.getRequest().getHeaders().getFirst(jwtConfig.name().refreshToken()));
+                            addIfPresent(httpHeaders, "sys", exchange.getRequest().getHeaders().getFirst("sys"));
+                            addIfPresent(httpHeaders, HttpHeaders.AUTHORIZATION,
+                                    exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION));
                             /*Accept-Language*/
                         })
                         .retrieve()
@@ -74,6 +77,12 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
                                         Mono.just(exchange.getResponse().bufferFactory().wrap(gson.toJson(response).getBytes())));
                             }
                         });
+    }
+
+    private static void addIfPresent(HttpHeaders headers, String name, String value) {
+        if (value != null && !value.isBlank()) {
+            headers.add(name, value);
+        }
     }
 
     @Override
