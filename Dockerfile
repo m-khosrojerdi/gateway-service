@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # ---------------------------------------------------------------------------
 # Stage 1 - unpack the Spring Boot fat jar into cache-friendly layers.
 # The jar is produced by Maven before this build runs; its name is never

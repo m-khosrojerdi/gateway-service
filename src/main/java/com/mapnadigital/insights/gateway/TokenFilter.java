@@ -53,6 +53,7 @@ public class TokenFilter extends AbstractGatewayFilterFactory<GatewayConfig> {
                                     .orElse(exchange.getRequest().getHeaders().getFirst(jwtConfig.name().websocketToken())));
                             httpHeaders.add(jwtConfig.name().refreshToken(), exchange.getRequest().getHeaders().getFirst(jwtConfig.name().refreshToken()));
                             httpHeaders.add("sys", exchange.getRequest().getHeaders().getFirst("sys"));
+                            httpHeaders.add("Authorization", exchange.getRequest().getHeaders().getFirst("Authorization"));
                             /*Accept-Language*/
                         })
                         .retrieve()
